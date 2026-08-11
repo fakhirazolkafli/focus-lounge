@@ -1,0 +1,20 @@
+{
+  "name": "focus-lounge-server",
+  "version": "1.0.0",
+  "description": "Signaling WebSocket server for FocusLounge body doubling room",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.13.0"
+  },
+  "keywords": [
+    "body-doubling",
+    "websockets",
+    "adhd",
+    "focus-timer"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

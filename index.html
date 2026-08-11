@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLounge | Ambient Body Doubling Room</title>
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-space">
+  <!-- Main Grid Layout -->
+  <div class="app-container">
+    
+    <!-- Left Sidebar: Profile & Personal Tasks -->
+    <aside class="sidebar glass">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+            <path d="M12 2a10 10 0 0 1 10 10h-10V2z" opacity="0.3"/>
+            <path d="M12 12L2.5 16.5"/>
+            <path d="M12 12l9.5 4.5"/>
+          </svg>
+          <h1>FocusLounge</h1>
+        </div>
+        <p class="subtitle">Ambient accountability workspace</p>
+      </div>
+
+      <!-- User Profile Editor -->
+      <section class="profile-card glass-inner">
+        <h3>My Identity</h3>
+        <div class="profile-editor">
+          <div class="avatar-preview" id="userAvatar" style="background-color: var(--accent-color);">
+            <span class="avatar-letter" id="userLetter">A</span>
+            <div class="avatar-status-dot active"></div>
+          </div>
+          <div class="profile-inputs">
+            <input type="text" id="usernameInput" value="Alex" placeholder="Your Name" maxlength="12">
+            <div class="color-picker">
+              <button class="color-dot active" style="background-color: #8b5cf6;" data-color="#8b5cf6"></button>
+              <button class="color-dot" style="background-color: #f43f5e;" data-color="#f43f5e"></button>
+              <button class="color-dot" style="background-color: #10b981;" data-color="#10b981"></button>
+              <button class="color-dot" style="background-color: #f59e0b;" data-color="#f59e0b"></button>
+              <button class="color-dot" style="background-color: #06b6d4;" data-color="#06b6d4"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personal Task Checklist -->
+      <section class="tasks-card glass-inner">
+        <div class="section-title-row">
+          <h3>My Tasks</h3>
+          <span class="badge" id="taskCountBadge">0 done</span>
+        </div>
+        
+        <form id="addTaskForm" class="add-task-form">
+          <input type="text" id="taskInput" placeholder="What are you working on next?" maxlength="40" required>
+          <button type="submit" aria-label="Add Task">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </form>
+
+        <div class="task-list-container">
+          <ul id="taskList" class="task-list">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+      </section>
+      
+      <!-- Quick User Statistics -->
+      <section class="stats-card glass-inner">
+        <h3>My Stats Today</h3>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-val" id="statFocusTime">0m</span>
+            <span class="stat-lbl">Focus Time</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statCompletedTasks">0</span>
+            <span class="stat-lbl">Tasks Done</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Network Settings Card -->
+      <section class="ws-config-card glass-inner">
+        <h3>Shared Room Server</h3>
+        <div class="ws-config-form" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+          <input type="text" id="wsUrlInput" value="ws://localhost:3000" placeholder="wss://your-server.glitch.me" style="background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-main); font-family: var(--font-main); padding: 8px; font-size: 0.8rem; outline: none; transition: var(--transition-smooth);" title="Enter ws:// address to connect with others over the network">
+          <button id="wsConnectBtn" class="btn-text-btn" style="padding: 6px; font-size: 0.8rem; border-radius: 8px; width: 100%;">Connect Server</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Top Room Header -->
+      <header class="room-header glass">
+        <div class="header-info">
+          <h2>Room Dashboard</h2>
+          <div class="room-status">
+            <span class="pulse-dot"></span>
+            <span id="activeCount">1 Online</span>
+            <span class="separator">•</span>
+            <span id="roomStatusText">Ambient Focus Lounge</span>
+            <span class="separator">•</span>
+            <span class="badge" id="wsConnectionBadge" style="background-color: var(--status-idle); font-size: 0.7rem; padding: 1px 6px;">Local Mode 🟡</span>
+          </div>
+        </div>
+        
+        <!-- Theme Controls -->
+        <div class="theme-selector">
+          <span class="theme-lbl">Theme:</span>
+          <div class="theme-buttons">
+            <button class="theme-btn active" data-theme="space" title="Deep Space">🌌 Space</button>
+            <button class="theme-btn" data-theme="warmth" title="Sunset Warmth">🌅 Sunset</button>
+            <button class="theme-btn" data-theme="cabin" title="Forest Cabin">🌲 Forest</button>
+            <button class="theme-btn" data-theme="cafe" title="Rainy Cafe">☕ Cafe</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Central Pomodoro Timer -->
+        <section class="timer-card glass">
+          <div class="timer-mode-pills">
+            <button class="mode-pill active" id="modeFocus" data-mode="focus">🎯 Focus (25m)</button>
+            <button class="mode-pill" id="modeBreak" data-mode="break">☕ Break (5m)</button>
+          </div>
+
+          <div class="timer-display-container">
+            <svg class="timer-ring" width="220" height="220">
+              <circle class="timer-ring-bg" cx="110" cy="110" r="95"></circle>
+              <circle class="timer-ring-progress" id="timerProgress" cx="110" cy="110" r="95"></circle>
+            </svg>
+            <div class="timer-text-container">
+              <span class="timer-time" id="timerTime">25:00</span>
+              <span class="timer-status-text" id="timerStatusLabel">GET READY</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-secondary" id="resetTimerBtn" title="Reset Timer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+            </button>
+            <button class="btn btn-primary btn-large" id="playPauseTimerBtn" title="Start Timer">
+              <svg id="playIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <svg id="pauseIcon" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+            <button class="btn btn-secondary" id="skipTimerBtn" title="Skip Phase">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"/>
+                <line x1="19" y1="5" x2="19" y2="19"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Quick Duration Presets -->
+          <div class="timer-presets">
+            <button class="preset-btn" data-time="15">15m</button>
+            <button class="preset-btn active" data-time="25">25m</button>
+            <button class="preset-btn" data-time="50">50m</button>
+          </div>
+          
+          <!-- Manual Game Trigger Button -->
+          <button class="btn btn-text-accent" id="openGamesManualBtn">🎮 Open Break Zone / Games</button>
+        </section>
+
+        <!-- Ambient Sound Mix Console -->
+        <section class="sounds-card glass">
+          <div class="card-header">
+            <h3>Ambient Sound Mixer</h3>
+            <button class="btn-text-btn" id="audioContextInitBtn" title="Synthesize Audio">Enable Audio Synth</button>
+          </div>
+          <p class="section-desc">Generate real-time local synth soundscapes to block out distractions.</p>
+          
+          <div class="sound-controls">
+            <!-- Rain Synthesizer -->
+            <div class="sound-row">
+              <div class="sound-info">
+                <span class="sound-icon">🌧️</span>
+                <span class="sound-name">Rainfall</span>
+              </div>
+              <input type="range" class="sound-slider" id="volumeRain" min="0" max="100" value="0">
+              <button class="mute-btn" id="muteRain" title="Mute Rain">🔊</button>
+            </div>
+
+            <!-- Cafe Hum Synthesizer -->
+            <div class="sound-row">
+              <div class="sound-info">
+                <span class="sound-icon">☕</span>
+                <span class="sound-name">Cafe Hum</span>
+              </div>
+              <input type="range" class="sound-slider" id="volumeCafe" min="0" max="100" value="0">
+              <button class="mute-btn" id="muteCafe" title="Mute Cafe">🔊</button>
+            </div>
+
+            <!-- Pink Noise (Warm Focus) -->
+            <div class="sound-row">
+              <div class="sound-info">
+                <span class="sound-icon">🧠</span>
+                <span class="sound-name">Pink Noise</span>
+              </div>
+              <input type="range" class="sound-slider" id="volumePink" min="0" max="100" value="0">
+              <button class="mute-btn" id="mutePink" title="Mute Pink Noise">🔊</button>
+            </div>
+
+            <!-- White Noise (Static Block) -->
+            <div class="sound-row">
+              <div class="sound-info">
+                <span class="sound-icon">📺</span>
+                <span class="sound-name">White Noise</span>
+              </div>
+              <input type="range" class="sound-slider" id="volumeWhite" min="0" max="100" value="0">
+              <button class="mute-btn" id="muteWhite" title="Mute White Noise">🔊</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Roommates Grid (Accountability Board) -->
+        <section class="board-card glass">
+          <h3>Focus Roommates</h3>
+          <p class="section-desc">Real-time status of others in your lounge (open a new tab to see another user!).</p>
+          <div class="roommates-grid" id="roommatesGrid">
+            <!-- Dynamically populated with active cards (User + Virtual Buddies) -->
+          </div>
+        </section>
+
+        <!-- Dynamic Live Feed & Messaging System -->
+        <section class="chat-card glass">
+          <div class="chat-header">
+            <h3>Live Feed & Chat</h3>
+            <span class="status-badge" id="chatChannelSync">Synced Tab-to-Tab</span>
+          </div>
+          
+          <!-- Audio player UI component (hidden template) -->
+          <div class="feed-container" id="feedContainer">
+            <!-- Mixed Activity and Messages -->
+            <div class="system-message">Alex joined the room.</div>
+            <div class="chat-message buddy">
+              <div class="message-sender" style="color: #f43f5e;">Elena</div>
+              <div class="message-bubble">Hey everyone! Happy focus session. I'm working on the design prototype. Let's do this!</div>
+            </div>
+          </div>
+
+          <!-- Recording State Indicator overlay -->
+          <div class="recording-overlay hidden" id="recordingOverlay">
+            <span class="rec-dot"></span>
+            <span id="recordingTimerText">Recording 0:00</span>
+            <span class="recording-instructions">Click Mic again to send (Max 10s)</span>
+          </div>
+
+          <!-- Bottom Inputs -->
+          <div class="chat-controls">
+            <!-- Record Audio Button -->
+            <button class="btn btn-circle" id="micBtn" title="Send Voice Note">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+            
+            <input type="text" id="chatInput" placeholder="Send a message or check in..." maxlength="120">
+            
+            <button class="btn btn-primary" id="chatSendBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Emoji helper row -->
+          <div class="emoji-tray">
+            <button class="emoji-btn" data-emoji="🎯">🎯 Focus</button>
+            <button class="emoji-btn" data-emoji="☕">☕ Break</button>
+            <button class="emoji-btn" data-emoji="👍">👍 Nice</button>
+            <button class="emoji-btn" data-emoji="🔥">🔥 Lit</button>
+            <button class="emoji-btn" data-emoji="🎉">🎉 Woo!</button>
+            <button class="emoji-btn" data-emoji="👋">👋 Hey</button>
+          </div>
+        </section>
+        
+      </div>
+    </main>
+  </div>
+
+  <!-- Fullscreen Break Zone / Mini Games Modal -->
+  <div class="break-modal hidden" id="breakModal">
+    <div class="break-modal-content glass">
+      
+      <div class="break-header">
+        <div class="break-title-group">
+          <h2>☕ Break Zone</h2>
+          <p>Unwind and clear your head before the next focus period starts.</p>
+        </div>
+        
+        <div class="game-picker">
+          <button class="game-tab active" data-game="flappy">🐦 Focus Flappy</button>
+          <button class="game-tab" data-game="zen">🌱 Zen Grow</button>
+        </div>
+        
+        <button class="btn btn-secondary close-break-btn" id="closeBreakModalBtn">
+          Close Break Zone
+        </button>
+      </div>
+
+      <div class="game-body">
+        
+        <!-- Game Screen -->
+        <div class="game-screen-wrapper">
+          <canvas id="gameCanvas" width="600" height="400"></canvas>
+          <div class="game-overlay" id="gameOverlay">
+            <h3 id="gameOverlayTitle">Press Space or Tap to Play</h3>
+            <p id="gameOverlaySubtitle">Dodge distractions (Phone, Mail, Media) and keep focusing!</p>
+            <button class="btn btn-primary" id="startGameBtn">Start Game</button>
+          </div>
+        </div>
+
+        <!-- Sidebar Panel for Scores and Guides -->
+        <div class="game-info-panel glass-inner">
+          <div class="game-description" id="gameDescription">
+            <h4>Focus Flappy Instructions</h4>
+            <p>Use **Spacebar** or **Click/Tap** the screen to flap upwards. Keep the focus cup in the air and dodge incoming distraction obstacles.</p>
+          </div>
+          
+          <div class="scoreboard">
+            <h4>Current Score</h4>
+            <div class="score-display" id="currentScore">0</div>
+            
+            <h4>Your High Score</h4>
+            <div class="score-display high-score" id="highScore">0</div>
+          </div>
+
+          <div class="room-score-list">
+            <h4>Lounge Top Players</h4>
+            <ul id="loungeLeaderboard">
+              <!-- Dynamically sync'd leader scores -->
+              <li><span class="player-name">Elena</span> <span class="player-score">42</span></li>
+              <li><span class="player-name">Marcus</span> <span class="player-score">28</span></li>
+              <li><span class="player-name">Yuki</span> <span class="player-score">19</span></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
